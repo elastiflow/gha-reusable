@@ -9,11 +9,9 @@ jobs:
   approve:
     if: >-
       github.event.pull_request.auto_merge
-      && (github.event.pull_request.user.login == 'aikido-autofix[bot]'
-        || (github.event.pull_request.user.login == 'renovate[bot]'
-          && contains(github.event.pull_request.labels.*.name, 'update:patch')
-          && (contains(github.event.pull_request.labels.*.name, 'severity:HIGH')
-            || contains(github.event.pull_request.labels.*.name, 'severity:CRITICAL'))))
+      && (github.event.pull_request.user.login == 'aikido-autofix[bot]' || github.event.pull_request.user.login == 'renovate[bot]')
+      && contains(github.event.pull_request.labels.*.name, 'update:patch')
+      && (contains(github.event.pull_request.labels.*.name, 'severity:HIGH') || contains(github.event.pull_request.labels.*.name, 'severity:CRITICAL'))
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
