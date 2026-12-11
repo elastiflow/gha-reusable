@@ -1,3 +1,16 @@
+## [v0.9.0] - 2026-12-11
+
+### Bug Fixes
+
+- Lint the current pr title on re-runs (#102)
+### Features
+
+- Add reusable workflow to approve security patches (#100)
+
+[v0.8.4..v0.9.0](https://github.com/elastiflow/gha-reusable/compare/v0.8.4...v0.9.0)
+
+
+
 ## [v0.8.4] - 2026-10-29
 
 ### Bug Fixes
