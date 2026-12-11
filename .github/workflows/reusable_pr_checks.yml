@@ -24,7 +24,11 @@ jobs:
           find . -mindepth 1 -maxdepth 1 -not -name '*commitlintrc*' -exec rm -rf {} \;
       - name: Validate PR commits with commitlint
         env:
-          PR_TITLE: ${{ github.event.pull_request.title }}
+          EVENT_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.url }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           bun install --dev @commitlint/config-conventional
+          # re-runs reuse the event payload, so read the live title
+          PR_TITLE=$(bun -e 'const r = await fetch(process.env.PR_URL, { headers: { authorization: "Bearer " + process.env.GH_TOKEN } }); r.ok || process.exit(1); console.log((await r.json()).title)') || PR_TITLE="${EVENT_TITLE}"
           echo "${PR_TITLE}" | bunx commitlint --verbose
