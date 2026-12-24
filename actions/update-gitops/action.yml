@@ -88,6 +88,7 @@ runs:
 
         commit_sha_short=${commit_sha:0:${SHORT_SHA_LENGTH}}
         commit_message_header=$(git log -1 --pretty=%s "${commit_sha}")
+        echo "commit_sha=${commit_sha}" >> "$GITHUB_OUTPUT"
         echo "commit_sha_short=${commit_sha_short}" >> "$GITHUB_OUTPUT"
         echo "commit_message_header=${commit_message_header}" >> "$GITHUB_OUTPUT"
     - name: Checkout GitOps branch
@@ -98,11 +99,11 @@ runs:
       shell: bash
       env:
         MANIFESTS_PATH: ${{ inputs.manifests_path }}
-        DEFAULT_BRANCH: ${{ steps.set_attrs.outputs.default_branch }}
+        COMMIT_SHA: ${{ steps.set_attrs.outputs.commit_sha }}
       run: |
-        echo "Update manifests from origin/${DEFAULT_BRANCH}"
-        git fetch origin ${DEFAULT_BRANCH} --depth=1
-        git checkout "origin/${DEFAULT_BRANCH}" -- $(echo ${MANIFESTS_PATH} | tr ',' ' ')
+        echo "Update manifests from ${COMMIT_SHA}"
+        git fetch origin "${COMMIT_SHA}" --depth=1
+        git checkout "${COMMIT_SHA}" -- $(echo ${MANIFESTS_PATH} | tr ',' ' ')
     - name: Bump version in YAML
       shell: bash
       env:

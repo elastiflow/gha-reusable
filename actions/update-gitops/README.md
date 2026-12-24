@@ -6,7 +6,7 @@ Composite GitHub Action that syncs manifest files into a GitOps branch and bumps
 
 1. Detects (or accepts) the default branch.
 2. Checks out the GitOps branch.
-3. Copies the specified manifest file(s) from the default branch into the GitOps branch.
+3. Copies the specified manifest file(s) from the `new_version` commit into the GitOps branch, or from the latest commit on the default branch when it is empty.
 4. Updates a version key in one or more YAML files using
    1. The first seven characters of the latest commit SHA.
    2. The first seven characters of the commit SHA resolved from `new_version`.
@@ -30,7 +30,7 @@ Composite GitHub Action that syncs manifest files into a GitOps branch and bumps
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
 | `new_version` | no | `""` | Commit SHA, short SHA, or git tag to use instead of the latest commit on the default branch |
-| `manifests_path` | yes | — | Comma-separated paths to manifest files to sync from the default branch |
+| `manifests_path` | yes | — | Comma-separated paths to manifest files to sync |
 | `gitops_branch` | no | `gitops` | Target GitOps branch |
 | `default_branch` | no | `""` | Source branch to sync from |
 | `docker_tag_prefix` | no | `commit_` | Prefix prepended to the first seven characters of the commit SHA when writing the image tag |
