@@ -9,6 +9,7 @@ jobs:
   approve:
     if: >-
       github.event.pull_request.auto_merge
+      && github.event.sender.login == github.event.pull_request.user.login
       && (github.event.pull_request.user.login == 'aikido-autofix[bot]' || github.event.pull_request.user.login == 'renovate[bot]')
       && contains(github.event.pull_request.labels.*.name, 'update:patch')
       && (contains(github.event.pull_request.labels.*.name, 'severity:HIGH') || contains(github.event.pull_request.labels.*.name, 'severity:CRITICAL'))
@@ -20,8 +21,17 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
       BOT: ${{ github.event.pull_request.user.login }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      # only approve when every commit came from the bot
-      - run: |
-          test -z "$(gh api "repos/$GH_REPO/pulls/$PR/commits" --jq '.[] | select(.author.login != env.BOT or .committer.login != "web-flow") | .sha')"
-          gh pr review "$PR" --approve
+      # the author is only an email, so the commit must also be signed by github
+      - name: Check that every commit came from the bot
+        run: |
+          bad=$(gh api --paginate "repos/$GH_REPO/pulls/$PR/commits" --jq '.[] | select(.author.login != env.BOT or .committer.login != "web-flow" or .commit.verification.verified != true) | .sha')
+          test -z "$bad"
+      # a label added by a person is still there on the bot's next event
+      - name: Check that the bot applied the labels
+        run: |
+          bad=$(gh api --paginate "repos/$GH_REPO/issues/$PR/events" --jq '.[] | select(.event == "labeled" and (.label.name | test("^(severity|update):"; "i")) and .actor.login != env.BOT) | .id')
+          test -z "$bad"
+      - name: Approve the checked commit
+        run: gh api "repos/$GH_REPO/pulls/$PR/reviews" -f event=APPROVE -f commit_id="$HEAD_SHA"
