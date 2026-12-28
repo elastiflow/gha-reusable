@@ -1,3 +1,13 @@
+## [v0.9.1] - 2026-12-28
+
+### Bug Fixes
+
+- **ci:** Tighten the security patch approval checks (#104)
+
+[v0.9.0..v0.9.1](https://github.com/elastiflow/gha-reusable/compare/v0.9.0...v0.9.1)
+
+
+
 ## [v0.9.0] - 2026-12-11
 
 ### Bug Fixes
